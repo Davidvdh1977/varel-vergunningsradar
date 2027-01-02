@@ -356,6 +356,11 @@ def enrich_websites(data, prev, budget):
             continue
         todo.append((k, url))
     log(f"Telefoon zoeken op {min(len(todo), budget)} van {len(todo)} websites")
+    # websites die deze run niet opnieuw doorzocht worden: het vorige (geldige) nummer voorlopig behouden
+    for k, url in todo[budget:]:
+        old = (prev.get(k) or {}).get("webzoektocht") or {}
+        if old.get("url") == url and old.get("tel") and norm_phone(old["tel"]) == old["tel"]:
+            e = data[k]; e["webzoektocht"] = old; e["tel"] = old["tel"]; e["bron"]["tel"] = "website"
     todo = todo[:budget]
     def job(t):
         k, url = t
